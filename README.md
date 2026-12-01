@@ -3,9 +3,11 @@
 The stealth landing page. It is a terminal window that talks to you, takes your
 email as a shell command, and then hands you a duck to run with while you wait.
 
-One page. No trackers, no cookies, nothing counted on the page itself — the only
-things it stores are your theme choice, your best score, and whether you have
-already joined.
+One page. No cookies, no third-party pixels, no session recording. It sends
+exactly three events to our own ingest (`@duckpanel/web`): `landing_viewed`,
+`waitlist_joined`, `duck_played` — enough to read the funnel, nothing to mine.
+It stores your theme choice, your best score, and whether you have already
+joined.
 
 ## What's in here
 
@@ -19,6 +21,25 @@ worker/                    Cloudflare Worker + KV waitlist
 public/CNAME               duckpanel.io
 .github/workflows/pages.yml  build + deploy to GitHub Pages
 ```
+
+## Funnel events (dogfooding)
+
+The page reports three funnel events through `@duckpanel/web` — `landing_viewed`,
+`waitlist_joined`, `duck_played` — and nothing else: no props, no `identify()`,
+no click or scroll tracking.
+
+It stays silent unless a key and endpoint are set:
+
+```bash
+VITE_DUCKPANEL_KEY=<ingest key> \
+VITE_DUCKPANEL_ENDPOINT=https://<your ingest host> \
+npm run dev
+```
+
+For the GitHub Pages build, set the repository **Variables** `DUCKPANEL_KEY` and
+`DUCKPANEL_ENDPOINT` (Settings → Secrets and variables → Actions → Variables).
+Unset, the SDK is never initialised and the page sends nothing — which is also
+what happens in a fork.
 
 ## Local development
 
@@ -74,7 +95,8 @@ Deleting someone on request is a single `kv key delete`.
 
 Note on privacy: the address itself is stored in plaintext inside the value
 (encrypted at rest by Cloudflare, visible to anyone with access to the
-namespace). The page makes no third-party requests and stores nothing else.
+namespace). The page sends only the three funnel events above, to our own
+ingest; nothing goes to a third party.
 
 If you deploy the Worker somewhere other than `waitlist.duckpanel.io`, update
 `WAITLIST_URL` in `src/main.js` (or set `VITE_WAITLIST_URL` at build time).

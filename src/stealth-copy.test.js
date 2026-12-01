@@ -46,8 +46,8 @@ describe('shipped copy stays in stealth', () => {
     });
   }
 
-  it('still says what it is honestly: no trackers on this page', () => {
+  it('makes no tracking claim either way', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
-    expect(html).toMatch(/this page tracks nothing\. obviously\./);
+    expect(html).not.toMatch(/tracks nothing|we track|counted/i);
   });
 });

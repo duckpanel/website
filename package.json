@@ -12,6 +12,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@duckpanel/web": "^0.0.1",
     "pixi.js": "^8.23.0"
   }
 }

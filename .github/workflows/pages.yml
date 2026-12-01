@@ -26,6 +26,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # Unset in a fork: the page then sends nothing at all
+          VITE_DUCKPANEL_KEY: ${{ vars.DUCKPANEL_KEY }}
+          VITE_DUCKPANEL_ENDPOINT: ${{ vars.DUCKPANEL_ENDPOINT }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,5 +1,7 @@
 import { createRenderer } from './renderer.js';
 import { positionEmail } from './email-position.js';
+import { init as duckpanelInit } from '@duckpanel/web';
+import { createFunnel } from './funnel.js';
 
 const THEME_KEY = 'duckpanel:theme';
 const JOINED_KEY = 'duckpanel:joined';
@@ -11,6 +13,15 @@ const WAITLIST_URL =
   'https://waitlist.duckpanel.io/waitlist';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Conversion funnel only: landing_viewed -> waitlist_joined -> duck_played.
+// Unset key/endpoint => the whole thing is a no-op (local dev, forks, CI).
+const funnel = createFunnel({
+  key: import.meta.env && import.meta.env.VITE_DUCKPANEL_KEY,
+  endpoint: import.meta.env && import.meta.env.VITE_DUCKPANEL_ENDPOINT,
+  init: duckpanelInit
+});
+funnel.trackOnce('landing_viewed');
 
 const el = {
   html: document.documentElement,
@@ -166,6 +177,7 @@ function useStaticPage() {
       el.fallbackForm.hidden = true;
       el.fallbackOk.hidden = false;
       writeStore(JOINED_KEY, '1');
+      funnel.trackOnce('waitlist_joined');
       el.live.textContent = 'On the list. One email at launch, zero spam.';
     }
   });
@@ -178,7 +190,10 @@ async function startLive() {
       mount: el.stage,
       canvas: el.canvas,
       onAnchorChange: placeEmail,
-      onStateChange: () => syncKeyHint()
+      onStateChange: (state) => {
+        syncKeyHint();
+        if (state === 'run') funnel.trackOnce('duck_played');
+      }
     });
   } catch (err) {
     console.warn('duckpanel: renderer unavailable, falling back to the static page', err);
@@ -199,6 +214,7 @@ async function startLive() {
     const ok = await submitEmail(el.email.value, el.err, el.btn);
     if (!ok) { el.email.focus(); return; }
     writeStore(JOINED_KEY, '1');
+    funnel.trackOnce('waitlist_joined');
     clearError(el.err);
     el.email.value = '';
     renderer.onJoinSuccess();
