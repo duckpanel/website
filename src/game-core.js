@@ -58,6 +58,7 @@ export const REED_DEATHS = [
   'unmoved by your progress. literally.',
   'that\u2019s a cattail. catta-loss.',
   'the pond keeps no grudges. the reed does.',
+  'better 1 ectasy than 12 months of vape',
   'Rip Duckpond, we love you and miss you dearly'
 ];
 
