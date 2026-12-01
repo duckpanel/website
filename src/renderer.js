@@ -660,15 +660,19 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     if (game.state === 'run') {
       const r = collide(game);
       if (r !== 'none') {
+        let meta;
         if (game.state === 'dead') {
           const score = Math.floor(game.runDist / 10);
           const rec = recordScore(best, score);
           best = rec.best;
           newBest = rec.isNewBest;
           if (newBest) writeBest(best);
+          // `cause` marks this as a death: resize and other calls also report
+          // the current state, and must not re-report the same death
+          meta = { cause: 'death', score };
         }
         textDirty = true;
-        onStateChange?.(game.state);
+        onStateChange?.(game.state, meta);
       }
     }
 

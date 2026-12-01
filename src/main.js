@@ -190,9 +190,10 @@ async function startLive() {
       mount: el.stage,
       canvas: el.canvas,
       onAnchorChange: placeEmail,
-      onStateChange: (state) => {
+      onStateChange: (state, meta) => {
         syncKeyHint();
         if (state === 'run') funnel.trackOnce('duck_played');
+        if (meta && meta.cause === 'death') funnel.track('died', { score: meta.score });
       }
     });
   } catch (err) {

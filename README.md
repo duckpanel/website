@@ -4,8 +4,9 @@ The stealth landing page. It is a terminal window that talks to you, takes your
 email as a shell command, and then hands you a duck to run with while you wait.
 
 One page. No cookies, no third-party pixels, no session recording. It sends
-exactly three events to our own ingest (`@duckpanel/web`): `landing_viewed`,
-`waitlist_joined`, `duck_played` — enough to read the funnel, nothing to mine.
+exactly four events to our own ingest (`@duckpanel/web`): `landing_viewed`,
+`waitlist_joined`, `duck_played`, `died` (score only) — enough to read the funnel
+and the difficulty, nothing to mine.
 It stores your theme choice, your best score, and whether you have already
 joined.
 
@@ -24,9 +25,11 @@ public/CNAME               duckpanel.io
 
 ## Funnel events (dogfooding)
 
-The page reports three funnel events through `@duckpanel/web` — `landing_viewed`,
-`waitlist_joined`, `duck_played` — and nothing else: no props, no `identify()`,
-no click or scroll tracking.
+The page reports four events through `@duckpanel/web` — `landing_viewed`,
+`waitlist_joined`, `duck_played`, and `died` (with `{ score }`) — and nothing
+else: no `identify()`, no click or scroll tracking. The first three fire at most
+once per visit; `died` fires per run, which is what makes a score distribution
+readable.
 
 It stays silent unless a key and endpoint are set:
 

@@ -42,6 +42,15 @@ describe('createFunnel', () => {
     expect(track).toHaveBeenCalledTimes(1);
   });
 
+  it('track is not deduped: repeated deaths all count', () => {
+    const { init, track } = fakeInit();
+    const a = createFunnel({ key: 'k', endpoint: 'https://x', init });
+    a.track('died', { score: 12 });
+    a.track('died', { score: 40 });
+    expect(track).toHaveBeenNthCalledWith(1, 'died', { score: 12 });
+    expect(track).toHaveBeenNthCalledWith(2, 'died', { score: 40 });
+  });
+
   it('tracks different names independently', () => {
     const { init, track } = fakeInit();
     const a = createFunnel({ key: 'k', endpoint: 'https://x', init });
