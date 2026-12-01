@@ -1,0 +1,11 @@
+node_modules/
+worker/node_modules/
+dist/
+.superpowers/
+.wrangler/
+**/.wrangler/
+.dev.vars
+.agents/
+.claude/
+docs/
+skills-lock.json

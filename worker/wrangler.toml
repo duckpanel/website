@@ -1,0 +1,12 @@
+name = "duckpanel-waitlist"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# The site posts to https://waitlist.duckpanel.io/waitlist
+# NOTE: top-level, above any [[table]] header — putting it after
+# [[kv_namespaces]] makes TOML attach it to that entry and silently ignores it.
+routes = [{ pattern = "waitlist.duckpanel.io", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "WAITLIST"
+id = "REPLACE_WITH_wrangler_kv_namespace_create_ID"

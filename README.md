@@ -1,0 +1,114 @@
+# duckpanel.io
+
+The stealth landing page. It is a terminal window that talks to you, takes your
+email as a shell command, and then hands you a duck to run with while you wait.
+
+One page. No trackers, no cookies, nothing counted on the page itself — the only
+things it stores are your theme choice, your best score, and whether you have
+already joined.
+
+## What's in here
+
+```
+index.html                 terminal chrome, email field, footer, no-js fallback
+src/main.js                theme handling, waitlist form, fallback paths
+src/renderer.js            Pixi v8 scene: typed exchange, river, duck, hawks
+src/game-core.js           pure game rules (physics, collisions, hp, deaths)
+src/game-core.test.js      rules tests
+worker/                    Cloudflare Worker + KV waitlist
+public/CNAME               duckpanel.io
+.github/workflows/pages.yml  build + deploy to GitHub Pages
+```
+
+## Local development
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+npm test               # game rules + worker logic
+```
+
+Point the form at a local Worker instead of production:
+
+```bash
+cd worker && npx wrangler dev --port 8787        # terminal 1
+VITE_WAITLIST_URL=http://localhost:8787/waitlist npm run dev   # terminal 2
+```
+
+## Deploying the waitlist Worker
+
+```bash
+cd worker
+npx wrangler login
+npx wrangler kv namespace create WAITLIST     # copy the printed id
+# paste that id into worker/wrangler.toml (replacing REPLACE_WITH_...)
+npx wrangler deploy
+```
+
+The Worker answers `POST /waitlist` with `{ "email": "..." }`:
+
+| Status | Meaning |
+|---|---|
+| 201 | joined (deduped by email) |
+| 400 | `email required` / `invalid email` / `bot` (honeypot filled) |
+| 429 | `throttled` — one submission per IP per minute |
+| 404 | any other path or method |
+
+### How signups are stored
+
+**One key per address.** The key is `wl:signup:<sha256(normalized email)>` and
+the value is `<email>\t<ISO timestamp>` — so the record and its dedupe are the
+same write. Nothing is read-modified-written, nothing grows without bound, and
+two concurrent signups cannot clobber each other.
+
+Per-IP throttling uses `wl:ip:<sha256(ip)>` with a 60s TTL.
+
+Export the list (addresses are in the values, not the keys):
+
+```bash
+npx wrangler kv key list --binding WAITLIST --prefix wl:signup:   # JSON
+npx wrangler kv key get   --binding WAITLIST --prefix wl:signup:  # one key
+```
+
+Deleting someone on request is a single `kv key delete`.
+
+Note on privacy: the address itself is stored in plaintext inside the value
+(encrypted at rest by Cloudflare, visible to anyone with access to the
+namespace). The page makes no third-party requests and stores nothing else.
+
+If you deploy the Worker somewhere other than `waitlist.duckpanel.io`, update
+`WAITLIST_URL` in `src/main.js` (or set `VITE_WAITLIST_URL` at build time).
+
+## Deploying the site
+
+1. Create the repo `duckpanel/website` on GitHub and push `main`.
+2. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Push to the default branch (`main` or `master` — the workflow accepts both).
+   It runs `npm test`, builds with Vite, and deploys.
+
+### Custom domain (duckpanel.io)
+
+`public/CNAME` already pins the domain. At your DNS provider:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `duckpanel.github.io` |
+| CNAME | `waitlist` | `duckpanel-waitlist.<your-subdomain>.workers.dev` |
+
+The `waitlist` record is what makes `https://waitlist.duckpanel.io/waitlist`
+resolve to the Worker — `worker/wrangler.toml` claims that hostname as a
+`custom_domain` route, so `wrangler deploy` needs the DNS record to exist (or
+Cloudflare to manage the zone). Without it the form reports "the wire is down".
+
+Then enable **Enforce HTTPS** once GitHub has issued the certificate.
+
+## Notes for future us
+
+- Theme follows the system until someone runs `$ theme` in the title bar; that
+  choice is remembered.
+- `prefers-reduced-motion` gets a static page with the same waitlist. A browser
+  with no WebGL/WebGPU gets the same page as a fallback.

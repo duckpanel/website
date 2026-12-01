@@ -1,0 +1,17 @@
+{
+  "name": "duckpanel-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0"
+  }
+}

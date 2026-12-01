@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Duckpanel</title>
+  <meta name="description" content="A very small, very honest thing for people who build. Stealth mode is load-bearing." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    /* ---- page ---- */
+    :root {
+      --page-bg: #070906;
+      --page-fg: #7fc95e;
+      --term-border: #232a1e;
+      --term-bg: #0d0f0c;
+      --bar-bg: #161a13;
+      --bar-fg: #5c7052;
+      --ink: #b8e08a;
+      --prompt: #e8d06a;
+      --dim: #5c7052;
+      --placeholder: #4e7a3e;
+      --field-line: #3a4733;
+      --btn-hover: #1d2718;
+    }
+    html.light {
+      --page-bg: #efe9d9;
+      --page-fg: #3f6a34;
+      --term-border: #c9c2a8;
+      --term-bg: #f6f2e6;
+      --bar-bg: #e7e0cd;
+      --bar-fg: #8a836a;
+      --ink: #3d3a30;
+      --prompt: #8a5a2b;
+      --dim: #9a927b;
+      --placeholder: #7d9a5a;
+      --field-line: #b9b39a;
+      --btn-hover: #ece5d2;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 20px 16px;
+      background: var(--page-bg);
+      color: var(--page-fg);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      transition: background .55s ease, color .55s ease;
+    }
+
+    /* ---- terminal window ---- */
+    .term {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      border: 1px solid var(--term-border);
+      background: var(--term-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: background .55s ease, border-color .55s ease;
+    }
+    .term .bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      letter-spacing: .06em;
+      background: var(--bar-bg);
+      color: var(--bar-fg);
+      border-bottom: 1px solid var(--term-border);
+      transition: background .55s ease, color .55s ease, border-color .55s ease;
+    }
+    .term .bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .term .bar .dr { background: #e06c60; }
+    .term .bar .dy { background: #e8d06a; }
+    .term .bar .dg { background: #7fc95e; }
+    html.light .term .bar .dr { background: #d17f72; }
+    html.light .term .bar .dy { background: #d9b64f; }
+    html.light .term .bar .dg { background: #7d9a5a; }
+    .term .bar .title { flex: 1; text-align: center; opacity: .75; }
+    .term .bar .themecmd {
+      background: transparent;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11.5px;
+      padding: 3px 10px;
+      color: inherit;
+      opacity: .85;
+    }
+    .term .bar .themecmd:hover, .term .bar .themecmd:focus-visible { opacity: 1; }
+    .term .bar .size { font-size: 11px; }
+
+    .stage { position: relative; line-height: 0; display: flex; justify-content: center; }
+    .stage canvas { display: block; width: 100%; height: auto; }
+
+    /* ---- overlaid email field (DOM so focus/keyboard/Enter work) ---- */
+    .emailwrap {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px; /* replaced inline with the canvas-scaled size */
+      z-index: 5;
+    }
+    .emailwrap[hidden] { display: none; }
+    .emailwrap input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--field-line);
+      outline: none;
+      font: inherit;
+      font-size: 1em;
+      padding: 3px 4px;
+      width: 220px;
+      color: var(--ink);
+      transition: border-color .55s ease, color .55s ease;
+    }
+    .emailwrap input::placeholder { color: var(--placeholder); opacity: 1; }
+    .emailwrap button {
+      border: 1px solid var(--field-line);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.93em;
+      padding: 5px 12px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background .2s ease, color .55s ease;
+    }
+    .emailwrap button:hover { background: var(--btn-hover); }
+    .emailwrap button:disabled { opacity: .55; cursor: default; }
+    .emailwrap .err {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      font-size: 12px;
+      color: #d98b7a;
+      white-space: nowrap;
+    }
+    html.light .emailwrap .err { color: #a8452f; }
+    .emailwrap .err[hidden] { display: none; }
+
+    /* ---- footer ---- */
+    .foot {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: .04em;
+      padding: 0 4px;
+    }
+    .foot .keys { opacity: .85; }
+    @media (max-width: 640px) {
+      .term .bar { font-size: 11px; gap: 6px; padding: 6px 10px; }
+      .term .bar .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .term .bar .themecmd { font-size: 10px; padding: 2px 7px; white-space: nowrap; }
+      .term .bar .size { display: none; }
+    }
+    @media (max-width: 520px) {
+      .foot { flex-direction: column; gap: 4px; font-size: 10.5px; }
+      .foot .keys { display: none; }
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---- no-js / reduced-motion fallback ---- */
+    .fallback {
+      width: 100%;
+      max-width: 920px;
+      border: 1px solid var(--term-border);
+      background: var(--term-bg);
+      border-radius: 10px;
+      padding: 20px 22px;
+      font-size: 13.5px;
+      line-height: 1.9;
+      color: var(--ink);
+    }
+    .fallback[hidden] { display: none; }
+    .fallback .p { color: var(--prompt); }
+    .fallback .hl { color: var(--ink); font-weight: 700; }
+    .fallback .dim { color: var(--dim); }
+    .fallback form { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .fallback input {
+      background: transparent; border: none; border-bottom: 1px solid var(--field-line);
+      color: var(--ink); font: inherit; font-size: 13.5px; padding: 6px 4px; min-width: 220px; outline: none;
+    }
+    .fallback input::placeholder { color: var(--placeholder); opacity: 1; }
+    .fallback button {
+      border: 1px solid var(--field-line); background: transparent; color: var(--ink);
+      font: inherit; font-size: 12.5px; padding: 6px 14px; border-radius: 4px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="term" id="term">
+    <div class="bar">
+      <i class="dr"></i><i class="dy"></i><i class="dg"></i>
+      <span class="title">duckpanel@duckpond &mdash; zsh</span>
+      <button class="themecmd" id="themecmd" type="button" aria-label="Toggle color theme">$ theme --light</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="game" aria-label="Duck runner game. Space or tap to jump, down arrow to dive."></canvas>
+      <form class="emailwrap" id="join-form" hidden novalidate>
+        <label class="sr-only" for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email"
+               placeholder="you@company.com" spellcheck="false" required />
+        <button id="join-btn" type="submit">&#9166; enter</button>
+        <div class="err" id="join-err" role="alert" hidden></div>
+        <div class="sr-only" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="fallback" id="fallback" hidden>
+    <div><span class="p">$</span> whoarethey</div>
+    <div><span class="hl">duckpanel:</span> one engineer and a duck. the duck is everything.</div>
+    <div><span class="hl">duckpanel:</span> we&rsquo;re building something that answers to you.</div>
+    <div><span class="hl">duckpanel:</span> without bankrupting you.</div>
+    <div><span class="p">$</span> tellmemore</div>
+    <div><span class="hl">duckpanel:</span> nice try. stealth mode is load-bearing.</div>
+    <div><span class="p">$</span> join --waitlist</div>
+    <form id="fallback-form" novalidate>
+      <label class="sr-only" for="fallback-email">Email address</label>
+      <input id="fallback-email" name="email" type="email" autocomplete="email" inputmode="email"
+             placeholder="you@company.com" spellcheck="false" required />
+      <button type="submit">&#9166; enter</button>
+      <div class="err" id="fallback-err" role="alert" hidden></div>
+      <div class="sr-only" aria-hidden="true">
+        <label for="fallback-website">Leave this field empty</label>
+        <input id="fallback-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+    </form>
+    <div class="dim" id="fallback-ok" hidden>&#10003; on the list. one email at launch, zero spam.</div>
+    <div class="dim">the duck is resting. <a href="mailto:hello@duckpanel.io?subject=waitlist">or email us</a>.</div>
+  </div>
+
+  <div class="foot">
+    <span class="keys" id="keys-hint">space / tap = jump &middot; &darr; = dive under hawks</span>
+    <span>this page tracks nothing. obviously.</span>
+  </div>
+
+  <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="fallback">
+      <div><span class="p">$</span> whoarethey</div>
+      <div><span class="hl">duckpanel:</span> three engineers and a duck. the duck is management.</div>
+      <div><span class="hl">duckpanel:</span> we&rsquo;re building something that answers to you. nobody else gets a copy.</div>
+      <div><span class="p">$</span> join --waitlist</div>
+      <div><a href="mailto:hello@duckpanel.io?subject=waitlist">hello@duckpanel.io</a></div>
+      <div class="dim">this page tracks nothing. obviously.</div>
+    </div>
+  </noscript>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
