@@ -34,10 +34,18 @@ readable.
 It stays silent unless a key and endpoint are set:
 
 ```bash
-VITE_DUCKPANEL_KEY=<ingest key> \
-VITE_DUCKPANEL_ENDPOINT=https://<your ingest host> \
-npm run dev
+# .env.local (gitignored)
+VITE_DUCKPANEL_ENDPOINT=https://jetson-xavier.taile630d6.ts.net:10000
+VITE_DUCKPANEL_KEY=dpk_…            # duckpanel admin key create --project prj_egebruolfav3
 ```
+
+The endpoint is the public Tailscale Funnel in front of the pilot ingest; it
+proxies `/v1/batch` only. The project is `Duckpanel site`
+(`prj_egebruolfav3`), kept separate from the game's project so site traffic
+never mixes with gameplay.
+
+Rotate with `duckpanel admin key revoke --key …` then mint a new one — keys
+resolve through a 30s cache, so a revoke takes effect within seconds.
 
 For the GitHub Pages build, set the repository **Variables** `DUCKPANEL_KEY` and
 `DUCKPANEL_ENDPOINT` (Settings → Secrets and variables → Actions → Variables).

@@ -9,3 +9,7 @@ dist/
 .claude/
 docs/
 skills-lock.json
+
+# local secrets
+.env.local
+.env.*.local
