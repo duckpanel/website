@@ -2,6 +2,9 @@ name = "duckpanel-waitlist"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# no workers.dev route: this Worker is only reachable at its custom domain
+workers_dev = false
+
 # The site posts to https://waitlist.duckpanel.io/waitlist
 # NOTE: top-level, above any [[table]] header — putting it after
 # [[kv_namespaces]] makes TOML attach it to that entry and silently ignores it.
@@ -9,4 +12,4 @@ routes = [{ pattern = "waitlist.duckpanel.io", custom_domain = true }]
 
 [[kv_namespaces]]
 binding = "WAITLIST"
-id = "REPLACE_WITH_wrangler_kv_namespace_create_ID"
+id = "63f57283f85641c7807cae123b3146f6"
