@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "duckpanel-ingest",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+
+  // The upstream the page must not talk to directly (see src/index.js).
+  // Change it here, not in the client, if the Funnel hostname ever moves.
+  "vars": { "ORIGIN": "https://jetson-xavier.taile630d6.ts.net:10000" },
+
+  // A Workers custom domain: Cloudflare writes the DNS record and cert itself.
+  "routes": [{ "pattern": "ingest.duckpanel.io", "custom_domain": true }]
+}

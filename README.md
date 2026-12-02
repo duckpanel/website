@@ -35,12 +35,15 @@ It stays silent unless a key and endpoint are set:
 
 ```bash
 # .env.local (gitignored)
-VITE_DUCKPANEL_ENDPOINT=https://jetson-xavier.taile630d6.ts.net:10000
+VITE_DUCKPANEL_ENDPOINT=https://ingest.duckpanel.io
 VITE_DUCKPANEL_KEY=dpk_…            # duckpanel admin key create --project prj_egebruolfav3
 ```
 
-The endpoint is the public Tailscale Funnel in front of the pilot ingest; it
-proxies `/v1/batch` only. The project is `Duckpanel site`
+The endpoint is `ingest/`, a small Worker that proxies `/v1/batch` and
+`/v1/sourcemaps` to the pilot ingest behind Tailscale Funnel. Going through
+Cloudflare matters: on a device that is on the tailnet, the Funnel hostname
+resolves into `100.64/10`, and browsers treat that as local-network access and
+prompt for permission. Deploy it with `npm run deploy:ingest`. The project is `Duckpanel site`
 (`prj_egebruolfav3`), kept separate from the game's project so site traffic
 never mixes with gameplay.
 
