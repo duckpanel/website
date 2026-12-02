@@ -6,6 +6,7 @@ import { GROUND, DUCK_X, createGame, step, collide } from './game-core.js';
 import { eachDialogueText } from './dialogue-texts.js';
 import { wingPose } from './duck-wings.js';
 import { feetPose } from './duck-feet.js';
+import { deathLayout } from './death-layout.js';
 import { recordScore, readBest, writeBest } from './best-score.js';
 
 const GAME_H = 400;
@@ -573,22 +574,33 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     }
     const midY = layout.DIALOG_H + (GROUND - 64) / 2;
     if (!overlay.death) {
-      overlay.death = makeText(game.deathMsg || '', layout.deathFs, col('dead'));
-      overlay.death.anchor.set(0.5, 0.5);
+      const box = deathLayout({ W: layout.W, narrow: layout.narrow });
+      const centred = (text, size, color, wrap) => {
+        const t = makeText(text, size, color);
+        t.style.wordWrap = true;
+        t.style.wordWrapWidth = wrap;
+        t.style.breakWords = true;
+        t.style.align = 'center';
+        t.anchor.set(0.5, 0.5);
+        return t;
+      };
+      overlay.death = centred(game.deathMsg || '', box.fontSize, col('dead'), box.wrapWidth);
       overlay.death.position.set(layout.W / 2, midY);
-      overlay.again = makeText(
+      overlay.again = centred(
         layout.narrow ? 'tap to run again' : 'press space / click to run again',
-        13, col('hint')
+        13, col('hint'), box.wrapWidth
       );
-      overlay.again.anchor.set(0.5, 0.5);
-      overlay.again.position.set(layout.W / 2, midY + 26);
-      overlay.best = makeText('', 13, col('dead'));
-      overlay.best.anchor.set(0.5, 0.5);
-      overlay.best.position.set(layout.W / 2, midY + 48);
+      overlay.again.position.set(layout.W / 2, midY + 34);
+      overlay.best = centred('', 13, col('dead'), box.wrapWidth);
+      overlay.best.position.set(layout.W / 2, midY + 58);
       app.stage.addChild(overlay.death, overlay.again, overlay.best);
     }
     overlay.death.style.fill = col('dead');
+    // the message may wrap to two or three lines, so the lines under it follow
+    // its rendered height instead of a fixed offset
+    overlay.again.position.y = overlay.death.y + overlay.death.height / 2 + 16;
     overlay.again.style.fill = col('hint');
+    overlay.best.position.y = overlay.again.y + 24;
     overlay.best.text = newBest ? '\u2605 new best: ' + best + 'm' : '';
     overlay.best.visible = newBest;
     overlay.best.style.fill = col('dead');
