@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "duckpanel-website",
+  "compatibility_date": "2026-11-01",
+
+  // Static assets only — no Worker script. `npm run deploy` builds with Vite
+  // and uploads `dist/`.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+
+  // Cloudflare owns duckpanel.io, so deploying creates the DNS record and the
+  // certificate itself.
+  "routes": [{ "pattern": "duckpanel.io", "custom_domain": true }]
+}

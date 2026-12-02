@@ -114,30 +114,33 @@ If you deploy the Worker somewhere other than `waitlist.duckpanel.io`, update
 
 ## Deploying the site
 
-1. Create the repo `duckpanel/website` on GitHub and push `main`.
-2. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to the default branch (`main` or `master` — the workflow accepts both).
-   It runs `npm test`, builds with Vite, and deploys.
+The site runs on Cloudflare (Workers static assets), not GitHub Pages. GitHub
+holds the source only.
 
-### Custom domain (duckpanel.io)
+```bash
+npx wrangler login      # once
+npm run deploy          # vite build + wrangler deploy
+```
 
-`public/CNAME` already pins the domain. At your DNS provider:
+`wrangler.jsonc` names the Worker `duckpanel-website`, uploads `dist/`, and
+claims `duckpanel.io` as a custom domain — Cloudflare creates the DNS record and
+the certificate, because it already hosts the zone. `npm run preview` serves the
+built output locally through wrangler.
 
-| Type | Name | Value |
-|---|---|---|
-| A | `@` | `185.199.108.153` |
-| A | `@` | `185.199.109.153` |
-| A | `@` | `185.199.110.153` |
-| A | `@` | `185.199.111.153` |
-| CNAME | `www` | `duckpanel.github.io` |
-| CNAME | `waitlist` | `duckpanel-waitlist.<your-subdomain>.workers.dev` |
+Set the ingest config first, or the deploy ships a page that reports nothing:
 
-The `waitlist` record is what makes `https://waitlist.duckpanel.io/waitlist`
-resolve to the Worker — `worker/wrangler.toml` claims that hostname as a
-`custom_domain` route, so `wrangler deploy` needs the DNS record to exist (or
-Cloudflare to manage the zone). Without it the form reports "the wire is down".
+```bash
+printf 'VITE_DUCKPANEL_ENDPOINT=https://…\nVITE_DUCKPANEL_KEY=dpk_…\n' > .env.local
+```
 
-Then enable **Enforce HTTPS** once GitHub has issued the certificate.
+### The waitlist Worker
+
+`worker/` is a second Worker (`duckpanel-waitlist`). Deploy it with
+`cd worker && npx wrangler deploy`, then point the site at it:
+
+```bash
+VITE_WAITLIST_URL=https://waitlist.duckpanel.io/waitlist npm run deploy
+```
 
 ## Notes for future us
 
