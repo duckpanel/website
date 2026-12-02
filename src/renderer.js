@@ -95,7 +95,9 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
   function fitScreen() {
     const cssH = layout.DIALOG_H + GAME_H;
     const aspect = layout.W / cssH;
-    const availH = Math.max(300, window.innerHeight - 126);
+    // visualViewport tracks the mobile URL bar / keyboard; innerHeight lags it
+    const viewH = window.visualViewport?.height || window.innerHeight;
+    const availH = Math.max(300, viewH - 126);
     const term = mount.parentElement;
     // measure the viewport, never the term — the term's width is what we set
     const byWidth = window.innerWidth - 32;
@@ -384,6 +386,8 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     press();
   });
   const endPointerDive = () => { input.ptrDive = false; input.hold = false; };
+  // long-press on mobile would otherwise open the context menu / callout
+  app.canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
   app.canvas.addEventListener('pointerup', endPointerDive);
   app.canvas.addEventListener('pointercancel', endPointerDive);
   app.canvas.addEventListener('pointerleave', endPointerDive);
@@ -733,7 +737,8 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
   function resize() {
     const narrow = window.innerWidth - 32 < 640;
     const newW = narrow ? 480 : 880;
-    if (newW === layout.W && layout.DIALOG_H === appliedDialogH) return;
+    // height-only change (rotation, URL bar): just refit the canvas
+    if (newW === layout.W && layout.DIALOG_H === appliedDialogH) { fitScreen(); return; }
     const k = newW / layout.W;
     for (const o of game.obstacles) o.x *= k;
     layout.W = newW;

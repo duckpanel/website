@@ -39,8 +39,22 @@
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
+    /* a game, not a document: long-press must not start text selection or the
+       iOS callout. Form fields opt back in below. */
+    html {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input, textarea, .fallback {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -99,7 +113,7 @@
     .term .bar .size { font-size: 11px; }
 
     .stage { position: relative; line-height: 0; display: flex; justify-content: center; }
-    .stage canvas { display: block; width: 100%; height: auto; }
+    .stage canvas { display: block; width: 100%; height: auto; touch-action: manipulation; }
 
     /* ---- overlaid email field (DOM so focus/keyboard/Enter work) ---- */
     .emailwrap {

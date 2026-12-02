@@ -22,14 +22,14 @@ describe('detectControls', () => {
 describe('controlsFor', () => {
   it('lists keyboard controls on desktop', () => {
     const rows = controlsFor('keyboard');
-    expect(rows.map((r) => r.keys)).toEqual(['space', 'hold space', '↓', 'space']);
-    expect(rows.map((r) => r.action)).toEqual(['jump', 'long jump', 'dive under hawks', 'run again']);
+    expect(rows.map((r) => r.keys)).toEqual(['space', 'hold space', '↓', 'land on a hawk']);
+    expect(rows.map((r) => r.action)).toEqual(['jump', 'long jump', 'dive under hawks', '+1 health, up to 3']);
   });
 
   it('lists touch controls on a phone', () => {
     const rows = controlsFor('touch');
-    expect(rows.map((r) => r.keys)).toEqual(['tap', 'hold', 'hold the right side', 'tap']);
-    expect(rows.map((r) => r.action)).toEqual(['jump', 'long jump', 'dive under hawks', 'run again']);
+    expect(rows.map((r) => r.keys)).toEqual(['tap', 'hold', 'hold the right side', 'land on a hawk']);
+    expect(rows.map((r) => r.action)).toEqual(['jump', 'long jump', 'dive under hawks', '+1 health, up to 3']);
   });
 
   it('never returns an empty list', () => {

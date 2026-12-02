@@ -16,13 +16,13 @@ const ROWS = {
     { keys: 'space', action: 'jump' },
     { keys: 'hold space', action: 'long jump' },
     { keys: '↓', action: 'dive under hawks' },
-    { keys: 'space', action: 'run again' }
+    { keys: 'land on a hawk', action: '+1 health, up to 3' }
   ],
   touch: [
     { keys: 'tap', action: 'jump' },
     { keys: 'hold', action: 'long jump' },
     { keys: 'hold the right side', action: 'dive under hawks' },
-    { keys: 'tap', action: 'run again' }
+    { keys: 'land on a hawk', action: '+1 health, up to 3' }
   ]
 };
 
