@@ -56,7 +56,7 @@ const hexToRgb = (h) => [
 const toNum = (c) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]);
 const lerpRgb = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-export async function createRenderer({ mount, canvas, onAnchorChange, onStateChange }) {
+export async function createRenderer({ mount, canvas, onAnchorChange, onStateChange, isInputBlocked }) {
   // C1: render into the markup's canvas (keeps its aria-label); Pixi would
   // otherwise create a second canvas and leave this one as a blank band.
   const targetCanvas = canvas || mount.querySelector('canvas');
@@ -354,6 +354,7 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
   }
 
   function press() {
+    if (isInputBlocked && isInputBlocked()) return; // a dialog is up
     if (game.state === 'locked') return;
     if (game.state === 'ready') {
       game.state = 'run';
@@ -370,6 +371,7 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
   }
 
   app.canvas.addEventListener('pointerdown', (ev) => {
+    if (isInputBlocked && isInputBlocked()) return;
     if (game.state === 'locked') return;
     const rect = app.canvas.getBoundingClientRect();
     const x = ((ev.clientX - rect.left) / rect.width) * layout.W;
@@ -388,6 +390,7 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
   window.addEventListener('keydown', (ev) => {
     const t = ev.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (isInputBlocked && isInputBlocked()) return; // a dialog owns the keys
     if (ev.code === 'Space' || ev.code === 'ArrowUp') {
       ev.preventDefault();
       if (!ev.repeat) input.hold = true;

@@ -2,9 +2,12 @@ import { createRenderer } from './renderer.js';
 import { positionEmail } from './email-position.js';
 import { init as duckpanelInit } from '@duckpanel/web';
 import { createFunnel } from './funnel.js';
+import { detectControls, controlsFor, shouldShowHowTo } from './controls.js';
 
 const THEME_KEY = 'duckpanel:theme';
 const JOINED_KEY = 'duckpanel:joined';
+const HOWTO_KEY = 'duckpanel:howto-hidden';
+const HOWTO_SEEN_KEY = 'duckpanel:howto-seen';
 
 // URL of the deployed waitlist Worker. Override locally with
 //   VITE_WAITLIST_URL=http://localhost:8787/waitlist npx vite
@@ -42,7 +45,12 @@ const el = {
   fallbackWebsite: document.getElementById('fallback-website'),
   fallbackOk: document.getElementById('fallback-ok'),
   live: document.getElementById('live'),
-  keysHint: document.getElementById('keys-hint')
+  keysHint: document.getElementById('keys-hint'),
+  howto: document.getElementById('howto'),
+  howtoRows: document.getElementById('howto-rows'),
+  howtoNever: document.getElementById('howto-never'),
+  howtoOk: document.getElementById('howto-ok'),
+  howtoSub: document.getElementById('howto-sub')
 };
 
 // ---------- storage that never throws (private mode, disabled cookies) ----------
@@ -51,6 +59,12 @@ function readStore(key) {
 }
 function writeStore(key, value) {
   try { localStorage.setItem(key, value); } catch { /* non-fatal */ }
+}
+function readSession(key) {
+  try { return sessionStorage.getItem(key); } catch { return null; }
+}
+function writeSession(key, value) {
+  try { sessionStorage.setItem(key, value); } catch { /* non-fatal */ }
 }
 
 // ---------- theming ----------
@@ -113,6 +127,45 @@ function syncKeyHint() {
     ? 'tap = jump · hold right = dive under hawks'
     : 'space / tap = jump · ↓ = dive under hawks';
 }
+
+// ---------- how to play ----------
+const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : undefined;
+const controlMode = detectControls({
+  touchPoints: navigator.maxTouchPoints || 0,
+  coarsePointer: coarse
+});
+
+function fillHowTo() {
+  el.howtoSub.textContent = controlMode === 'touch'
+    ? 'one duck, one pond, one thumb.'
+    : 'one duck, one pond, one keyboard.';
+  el.howtoRows.innerHTML = controlsFor(controlMode)
+    .map((row) => `<dt>${row.keys}</dt><dd>${row.action}</dd>`)
+    .join('');
+}
+
+let howToShown = false;
+function maybeShowHowTo() {
+  if (howToShown) return;
+  howToShown = true;
+  const hidden = readStore(HOWTO_KEY) === '1';
+  const seenThisSession = readSession(HOWTO_SEEN_KEY) === '1';
+  if (!shouldShowHowTo({ hidden, joined: true, seenThisSession })) return;
+  writeSession(HOWTO_SEEN_KEY, '1');
+  fillHowTo();
+  el.howto.hidden = false;
+  el.howtoOk.focus();
+}
+
+function closeHowTo() {
+  if (el.howtoNever.checked) writeStore(HOWTO_KEY, '1');
+  el.howto.hidden = true;
+}
+
+el.howtoOk?.addEventListener('click', closeHowTo);
+el.howto?.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); closeHowTo(); }
+});
 
 // ---------- waitlist submit ----------
 function showError(node, msg) {
@@ -190,6 +243,7 @@ async function startLive() {
       mount: el.stage,
       canvas: el.canvas,
       onAnchorChange: placeEmail,
+      isInputBlocked: () => !el.howto.hidden,
       onStateChange: (state, meta) => {
         syncKeyHint();
         if (state === 'run') funnel.trackOnce('duck_played');
@@ -208,7 +262,7 @@ async function startLive() {
   const ro = new ResizeObserver(() => renderer && renderer.resize());
   ro.observe(el.stage);
 
-  if (readStore(JOINED_KEY) === '1') renderer.onJoinSuccess();
+  if (readStore(JOINED_KEY) === '1') { renderer.onJoinSuccess(); maybeShowHowTo(); }
 
   el.form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -219,6 +273,7 @@ async function startLive() {
     clearError(el.err);
     el.email.value = '';
     renderer.onJoinSuccess();
+    maybeShowHowTo();
     el.live.textContent = 'On the list. One email at launch, zero spam. Press space or tap to play.';
   });
 }

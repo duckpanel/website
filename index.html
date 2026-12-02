@@ -148,6 +148,35 @@
     html.light .emailwrap .err { color: #a8452f; }
     .emailwrap .err[hidden] { display: none; }
 
+    /* ---- how to play ---- */
+    .howto {
+      position: absolute; inset: 0; z-index: 12;
+      /* .stage sets line-height: 0 for the canvas; the panel must not inherit it */
+      line-height: 1.5;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(13, 15, 12, .82);
+      font-size: 13px;
+    }
+    html.light .howto { background: rgba(246, 242, 230, .88); }
+    .howto[hidden] { display: none; }
+    .howto .panel {
+      border: 1px solid currentColor; padding: 18px 22px; max-width: 380px;
+      background: var(--term-bg); color: var(--ink);
+    }
+    .howto h2 { margin: 0 0 4px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+    .howto .sub { margin: 0 0 14px; font-size: 11.5px; color: var(--dim); }
+    .howto dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 16px; }
+    .howto dt { color: var(--prompt); white-space: nowrap; }
+    .howto dd { margin: 0; color: var(--ink); }
+    .howto .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .howto label { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--dim); cursor: pointer; }
+    .howto input[type="checkbox"] { accent-color: currentColor; width: 13px; height: 13px; }
+    .howto button {
+      border: 1px solid var(--field-line); background: transparent; color: var(--ink);
+      font: inherit; font-size: 12px; padding: 7px 16px; cursor: pointer; border-radius: 4px;
+    }
+    .howto button:hover { background: var(--btn-hover); }
+
     /* ---- footer ---- */
     .foot {
       width: 100%;
@@ -225,6 +254,18 @@
           <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
       </form>
+
+      <div class="howto" id="howto" hidden>
+        <div class="panel" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+          <h2 id="howto-title">how to play</h2>
+          <p class="sub" id="howto-sub">the duck does the rest.</p>
+          <dl id="howto-rows"></dl>
+          <div class="row">
+            <label><input type="checkbox" id="howto-never"> don't show again</label>
+            <button type="button" id="howto-ok">got it</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -260,8 +301,9 @@
   <noscript>
     <div class="fallback">
       <div><span class="p">$</span> whoarethey</div>
-      <div><span class="hl">duckpanel:</span> three engineers and a duck. the duck is management.</div>
-      <div><span class="hl">duckpanel:</span> we&rsquo;re building something that answers to you. nobody else gets a copy.</div>
+      <div><span class="hl">duckpanel:</span> one engineer and a duck. the duck is everything.</div>
+      <div><span class="hl">duckpanel:</span> we&rsquo;re building something that answers to you.</div>
+      <div><span class="hl">duckpanel:</span> without bankrupting you.</div>
       <div><span class="p">$</span> join --waitlist</div>
       <div><a href="mailto:hello@duckpanel.io?subject=waitlist">hello@duckpanel.io</a></div>
     </div>
