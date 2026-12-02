@@ -51,8 +51,9 @@ describe('shouldShowHowTo', () => {
     expect(shouldShowHowTo({ hidden: false, joined: false })).toBe(false);
   });
 
-  it('shows once per session, not on every reload', () => {
-    expect(shouldShowHowTo({ hidden: false, joined: true, seenThisSession: false })).toBe(true);
-    expect(shouldShowHowTo({ hidden: false, joined: true, seenThisSession: true })).toBe(false);
+  it('shows on every load until the player opts out', () => {
+    // a refresh is a new load: it must come back
+    expect(shouldShowHowTo({ hidden: false, joined: true })).toBe(true);
+    expect(shouldShowHowTo({ hidden: true, joined: true })).toBe(false);
   });
 });

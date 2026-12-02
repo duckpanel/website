@@ -31,10 +31,9 @@ export function controlsFor(mode) {
 }
 
 /**
- * The panel appears when the game is first playable in a session, unless the
- * player ticked "don't show again" (which is permanent). Without the session
- * check it would reappear on every reload, which reads as nagging.
+ * Shown on every load once the game is playable, until the player ticks
+ * "don't show again". No session memory: refreshing brings it back.
  */
-export function shouldShowHowTo({ hidden = false, joined = false, seenThisSession = false } = {}) {
-  return joined && !hidden && !seenThisSession;
+export function shouldShowHowTo({ hidden = false, joined = false } = {}) {
+  return joined && !hidden;
 }

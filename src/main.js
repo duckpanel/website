@@ -7,7 +7,6 @@ import { detectControls, controlsFor, shouldShowHowTo } from './controls.js';
 const THEME_KEY = 'duckpanel:theme';
 const JOINED_KEY = 'duckpanel:joined';
 const HOWTO_KEY = 'duckpanel:howto-hidden';
-const HOWTO_SEEN_KEY = 'duckpanel:howto-seen';
 
 // URL of the deployed waitlist Worker. Override locally with
 //   VITE_WAITLIST_URL=http://localhost:8787/waitlist npx vite
@@ -59,12 +58,6 @@ function readStore(key) {
 }
 function writeStore(key, value) {
   try { localStorage.setItem(key, value); } catch { /* non-fatal */ }
-}
-function readSession(key) {
-  try { return sessionStorage.getItem(key); } catch { return null; }
-}
-function writeSession(key, value) {
-  try { sessionStorage.setItem(key, value); } catch { /* non-fatal */ }
 }
 
 // ---------- theming ----------
@@ -149,9 +142,7 @@ function maybeShowHowTo() {
   if (howToShown) return;
   howToShown = true;
   const hidden = readStore(HOWTO_KEY) === '1';
-  const seenThisSession = readSession(HOWTO_SEEN_KEY) === '1';
-  if (!shouldShowHowTo({ hidden, joined: true, seenThisSession })) return;
-  writeSession(HOWTO_SEEN_KEY, '1');
+  if (!shouldShowHowTo({ hidden, joined: true })) return;
   fillHowTo();
   el.howto.hidden = false;
   el.howtoOk.focus();
