@@ -30,6 +30,9 @@ jobs:
           # Unset in a fork: the page then sends nothing at all
           VITE_DUCKPANEL_KEY: ${{ vars.DUCKPANEL_KEY }}
           VITE_DUCKPANEL_ENDPOINT: ${{ vars.DUCKPANEL_ENDPOINT }}
+          # the waitlist Worker; unset means the form falls back to
+          # waitlist.duckpanel.io, which only resolves once the Worker is deployed
+          VITE_WAITLIST_URL: ${{ vars.WAITLIST_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
