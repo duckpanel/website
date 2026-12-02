@@ -47,7 +47,7 @@ const SCRIPT = [
 const JOIN_INDEX = SCRIPT.findIndex((s) => s.input === true);
 
 const POST_TEXT = 'run duck --while-you-wait';
-const OK_TEXT = '\u2713 on the list. one email at launch, zero spam.';
+const OK_TEXT = '\u2713 almost. check your inbox to confirm, then play.';
 const FONT = 'ui-monospace, "SF Mono", Menlo, monospace';
 
 // ---------- colour helpers ----------

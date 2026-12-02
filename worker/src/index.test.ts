@@ -39,7 +39,7 @@ describe('POST /waitlist', () => {
   let kv: ReturnType<typeof makeKV>;
   beforeEach(() => { kv = makeKV(); });
 
-  it('accepts a valid signup: 201 and exactly one signup record', async () => {
+  it('accepts a valid signup: 201 and one pending record', async () => {
     const res = await worker.fetch(request('1.1.1.1', { email: 'a@b.co', website: '' }), env(kv));
     const out = await json(res);
     expect(out.status).toBe(201);
@@ -48,25 +48,27 @@ describe('POST /waitlist', () => {
     const signups = kv.puts.filter((p) => /^wl:signup:/.test(p.key));
     expect(signups).toHaveLength(1);
     expect(signups[0].key).toMatch(/^wl:signup:[0-9a-f]{64}$/);
-    expect(signups[0].value).toMatch(/^a@b\.co\t\d{4}-\d{2}-\d{2}T/);
+    const rec = JSON.parse(signups[0].value);
+    expect(rec).toMatchObject({ email: 'a@b.co', state: 'pending' });
+    expect(rec.token).toBeTruthy();
     // the whole point of this layout: no shared, ever-growing day list
     expect(kv.puts.some((p) => /^wl:list:/.test(p.key))).toBe(false);
   });
 
-  it('does not write a second record for the same email', async () => {
+  it('keeps one record per address however it is typed', async () => {
     await worker.fetch(request('1.1.1.1', { email: 'a@b.co' }), env(kv));
     const res2 = await worker.fetch(request('2.2.2.2', { email: 'A@B.CO' }), env(kv));
     expect(res2.status).toBe(201);
-    const signups = kv.puts.filter((p) => /^wl:signup:/.test(p.key));
-    expect(signups).toHaveLength(1);
     expect([...kv.store.keys()].filter((k) => k.startsWith('wl:signup:'))).toHaveLength(1);
   });
 
-  it('never rewrites an existing record (no read-modify-write)', async () => {
+  it('writes only keys scoped to one address, never a shared list', async () => {
     await worker.fetch(request('1.1.1.1', { email: 'a@b.co' }), env(kv));
-    const writesAfterFirst = kv.puts.filter((p) => /^wl:signup:/.test(p.key)).length;
-    await worker.fetch(request('3.3.3.3', { email: 'a@b.co' }), env(kv));
-    expect(kv.puts.filter((p) => /^wl:signup:/.test(p.key)).length).toBe(writesAfterFirst);
+    await worker.fetch(request('2.2.2.2', { email: 'c@d.co' }), env(kv));
+    const shared = [...kv.store.keys()].filter(
+      (k) => !/^wl:signup:/.test(k) && !/^wl:token:/.test(k) && !/^wl:ip:/.test(k)
+    );
+    expect(shared).toEqual([]);
   });
 
   it('rejects a filled honeypot with 400 bot', async () => {

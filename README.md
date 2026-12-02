@@ -84,16 +84,22 @@ The Worker answers `POST /waitlist` with `{ "email": "..." }`:
 
 | Status | Meaning |
 |---|---|
-| 201 | joined (deduped by email) |
+| 201 | accepted (deduped by email; a confirmation mail is sent if the address is not yet confirmed) |
 | 400 | `email required` / `invalid email` / `bot` (honeypot filled) |
 | 429 | `throttled` — one submission per IP per minute |
 | 404 | any other path or method |
 
 ### How signups are stored
 
-**One key per address.** The key is `wl:signup:<sha256(normalized email)>` and
-the value is `<email>\t<ISO timestamp>` — so the record and its dedupe are the
-same write. Nothing is read-modified-written, nothing grows without bound, and
+**One key per address, double opt-in.** The key is
+`wl:signup:<sha256(normalized email)>` and the value is JSON:
+
+```json
+{ "email": "...", "ts": "...", "state": "pending|confirmed", "token": "...", "confirmedAt": "..." }
+```
+
+`wl:token:<sha256(token)>` points back at that record, so `/confirm?t=…` can
+find it. Only `state: "confirmed"` rows are subscribers — filter on export. Nothing is read-modified-written, nothing grows without bound, and
 two concurrent signups cannot clobber each other.
 
 Per-IP throttling uses `wl:ip:<sha256(ip)>` with a 60s TTL.

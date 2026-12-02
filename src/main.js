@@ -222,7 +222,7 @@ function useStaticPage() {
       el.fallbackOk.hidden = false;
       writeStore(JOINED_KEY, '1');
       funnel.trackOnce('waitlist_joined');
-      el.live.textContent = 'On the list. One email at launch, zero spam.';
+      el.live.textContent = 'Check your inbox to confirm.';
     }
   });
 }
@@ -265,7 +265,7 @@ async function startLive() {
     el.email.value = '';
     renderer.onJoinSuccess();
     maybeShowHowTo();
-    el.live.textContent = 'On the list. One email at launch, zero spam. Press space or tap to play.';
+    el.live.textContent = 'Check your inbox to confirm. Press space or tap to play.';
   });
 }
 

@@ -2,6 +2,11 @@ name = "duckpanel-waitlist"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+[vars]
+# where the confirmation link points, and who it comes from
+FROM_EMAIL = "hello@duckpanel.io"
+PUBLIC_URL = "https://waitlist.duckpanel.io"
+
 # no workers.dev route: this Worker is only reachable at its custom domain
 workers_dev = false
 
