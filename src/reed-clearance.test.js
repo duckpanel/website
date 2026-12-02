@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createGame, step, collide, GROUND, REED_H_MAX } from './game-core.js';
+import { createGame, step, collide, GROUND, REED_H_MAX, SPEED_FULL } from './game-core.js';
 
 // Can a player clear a single reed at all, by jumping at the best possible frame?
 // Brute-forces every jump timing and reports whether any of them survives.
@@ -121,7 +121,7 @@ describe('reed clearance', () => {
       const g = createGame(9);
       g.W = 480;
       g.state = 'run';
-      g.dist = 5000; // speed near max
+      g.dist = SPEED_FULL; // top speed
       g.nextSpawn = Infinity;
       g.obstacles = [{ type: 'reed', x: 456, w: 22, h: 70, root: 20 }];
       let survived = true;

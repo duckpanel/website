@@ -9,9 +9,24 @@ const JUMP_VY = 9.2;          // upward speed magnitude
 const GRAVITY_UP_HELD = 0.45; // while rising and held: lift
 const GRAVITY_UP_FREE = 0.9;  // while rising after release
 const GRAVITY_DOWN = 1.5;     // falling: snappier than the rise
-const SPEED_MIN = 5.5;
-const SPEED_MAX = 13;
-const SPEED_RAMP = 900; // dist / 900
+// Difficulty is a pace, not an event. Three stages in metres: the duck starts
+// calm, is visibly quicker by 600 m, and only reaches top speed around 2400 m
+// (about 45 s of clean running). The old curve hit the ceiling at 676 m / 13 s,
+// which read as a cliff rather than a ramp.
+export const SPEED_MIN = 5.5;
+const SPEED_MID = 8;      // at the knee
+export const SPEED_MAX = 12;
+export const SPEED_KNEE = 6000;  // 600 m
+export const SPEED_FULL = 24000; // 2400 m
+
+/** Running speed for a given distance travelled, in virtual px. */
+export function speedForDistance(dist) {
+  if (dist <= SPEED_KNEE) {
+    return SPEED_MIN + ((SPEED_MID - SPEED_MIN) * dist) / SPEED_KNEE;
+  }
+  if (dist >= SPEED_FULL) return SPEED_MAX;
+  return SPEED_MID + ((SPEED_MAX - SPEED_MID) * (dist - SPEED_KNEE)) / (SPEED_FULL - SPEED_KNEE);
+}
 const REED_H_MIN = 40;
 export const REED_H_MAX = 54; // tallest reed a jump must clear (58 leaves a 5-frame window on phones)
 const SPAWN_GAP_MIN = 420;
@@ -142,7 +157,7 @@ export function step(state, input, dt) {
   const gFree = GRAVITY_UP_FREE;
   const gDown = GRAVITY_DOWN;
 
-  state.speed = Math.min(SPEED_MAX, SPEED_MIN + state.dist / SPEED_RAMP);
+  state.speed = speedForDistance(state.dist);
   state.dist += state.speed * dt;
   state.runDist += state.speed * dt;
 
