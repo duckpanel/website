@@ -10,7 +10,8 @@
     "not_found_handling": "single-page-application"
   },
 
-  // Cloudflare owns duckpanel.io, so deploying creates the DNS record and the
-  // certificate itself.
+  // Cloudflare hosts the duckpanel.io zone, so a custom domain makes it write the
+  // DNS record and the certificate. It needs the zone's existing A/AAAA records
+  // for this hostname deleted first (code 100117).
   "routes": [{ "pattern": "duckpanel.io", "custom_domain": true }]
 }
