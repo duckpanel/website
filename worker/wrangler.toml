@@ -2,18 +2,16 @@ name = "duckpanel-waitlist"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Top-level keys must come before any [table] header. Putting these after
+# [vars] or [[kv_namespaces]] makes TOML attach them to that table and wrangler
+# silently ignores them — which cost a deploy earlier.
+workers_dev = false
+routes = [{ pattern = "waitlist.duckpanel.io", custom_domain = true }]
+
 [vars]
 # where the confirmation link points, and who it comes from
 FROM_EMAIL = "hello@duckpanel.io"
 PUBLIC_URL = "https://waitlist.duckpanel.io"
-
-# no workers.dev route: this Worker is only reachable at its custom domain
-workers_dev = false
-
-# The site posts to https://waitlist.duckpanel.io/waitlist
-# NOTE: top-level, above any [[table]] header — putting it after
-# [[kv_namespaces]] makes TOML attach it to that entry and silently ignores it.
-routes = [{ pattern = "waitlist.duckpanel.io", custom_domain = true }]
 
 [[kv_namespaces]]
 binding = "WAITLIST"
