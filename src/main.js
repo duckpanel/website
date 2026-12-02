@@ -252,6 +252,10 @@ async function startLive() {
 
   const ro = new ResizeObserver(() => renderer && renderer.resize());
   ro.observe(el.stage);
+  // the stage only resizes on width; viewport height changes need their own hook
+  const refit = () => renderer && renderer.resize();
+  window.addEventListener('resize', refit);
+  window.visualViewport?.addEventListener('resize', refit);
 
   if (readStore(JOINED_KEY) === '1') { renderer.onJoinSuccess(); maybeShowHowTo(); }
 
