@@ -2,7 +2,7 @@
 // Pure drawing + dialogue typing + input plumbing. All rules live in game-core.js.
 
 import { Application, Container, Graphics, Text } from 'pixi.js';
-import { GROUND, DUCK_X, createGame, step, collide } from './game-core.js';
+import { GROUND, DUCK_X, createGame, step, collide, scoreOf } from './game-core.js';
 import { eachDialogueText } from './dialogue-texts.js';
 import { wingPose } from './duck-wings.js';
 import { feetPose } from './duck-feet.js';
@@ -141,7 +141,8 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
 
   let statusTexts = { ok: null, post: null, hint: null };
   let overlay = { death: null, again: null };
-  let hudTexts = { score: null, hp: null, best: null };
+  let hudTexts = { score: null, hp: null, best: null, bonus: null };
+  let bonusUntil = 0; // ticker time until which the '+100m' popup shows
   let dialogueTexts = [];
 
   const col = (name) => toNum(cur[name]);
@@ -305,6 +306,7 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     hudTexts.score.position.set(layout.W - 20, layout.DIALOG_H + 16);
     hudTexts.hp.position.set(layout.W - 20, layout.DIALOG_H + 40);
     hudTexts.best.position.set(layout.W - 20, layout.DIALOG_H + 62);
+    hudTexts.bonus.position.set(layout.W - 20 - hudTexts.score.width - 10, layout.DIALOG_H + 18);
   }
   function rebuildHud() {
     for (const t of Object.values(hudTexts)) {
@@ -316,7 +318,10 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     hudTexts.hp.anchor.set(1, 0);
     hudTexts.best = makeText('', 12, col('hint'));
     hudTexts.best.anchor.set(1, 0);
-    hud.addChild(hudTexts.score, hudTexts.hp, hudTexts.best);
+    hudTexts.bonus = makeText('', 14, col('score'));
+    hudTexts.bonus.anchor.set(1, 0);
+    hudTexts.bonus.visible = false;
+    hud.addChild(hudTexts.score, hudTexts.hp, hudTexts.best, hudTexts.bonus);
     positionHud();
   }
 
@@ -341,6 +346,8 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     game.obstacles = [];
     game.dist = 0;
     game.runDist = 0;
+    game.bonus = 0;
+    bonusUntil = 0;
     game.speed = 5.5;
     game.nextSpawn = 400;
     game.health = 0;
@@ -679,9 +686,13 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
     if (game.state === 'run') {
       const r = collide(game);
       if (r !== 'none') {
+        if (r.bonus) {
+          hudTexts.bonus.text = '+' + r.bonus + 'm';
+          bonusUntil = now + 1200;
+        }
         let meta;
         if (game.state === 'dead') {
-          const score = Math.floor(game.runDist / 10);
+          const score = scoreOf(game);
           const rec = recordScore(best, score);
           best = rec.best;
           newBest = rec.isNewBest;
@@ -703,8 +714,20 @@ export async function createRenderer({ mount, canvas, onAnchorChange, onStateCha
       textDirty = false;
     }
 
-    hudTexts.score.text = String(Math.floor(game.runDist / 10)).padStart(5, '0') + 'm';
+    hudTexts.score.text = String(scoreOf(game)).padStart(5, '0') + 'm';
     hudTexts.score.style.fill = col('score');
+    if (now < bonusUntil) {
+      const left = (bonusUntil - now) / 1200; // 1 → 0
+      hudTexts.bonus.visible = true;
+      hudTexts.bonus.alpha = Math.min(1, left * 2);
+      hudTexts.bonus.position.set(
+        layout.W - 20 - hudTexts.score.width - 10,
+        layout.DIALOG_H + 18 - (1 - left) * 8
+      );
+      hudTexts.bonus.style.fill = col('score');
+    } else {
+      hudTexts.bonus.visible = false;
+    }
     if (game.health > 0) {
       hudTexts.hp.visible = true;
       hudTexts.hp.text = 'hp ' + '\u25AE'.repeat(game.health);
