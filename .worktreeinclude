@@ -1,0 +1,4 @@
+# Gitignored files Paseo copies from the source checkout into each new worktree.
+# .env.local holds the ingest key/endpoint baked in at build time; without it a
+# worktree build ships with the funnel silently disabled.
+.env.local
