@@ -128,7 +128,7 @@ holds the source only.
 
 ```bash
 npx wrangler login      # once
-npm run deploy          # vite build + wrangler deploy
+npm run deploy          # env check + vite build + wrangler deploy
 ```
 
 `wrangler.jsonc` names the Worker `duckpanel-website`, uploads `dist/`, and
@@ -141,6 +141,10 @@ Set the ingest config first, or the deploy ships a page that reports nothing:
 ```bash
 printf 'VITE_DUCKPANEL_ENDPOINT=https://…\nVITE_DUCKPANEL_KEY=dpk_…\n' > .env.local
 ```
+
+`npm run deploy` refuses to run without them (`scripts/check-deploy-env.js`).
+New Paseo worktrees get `.env.local` copied in from the source checkout via
+`.worktreeinclude`.
 
 ### The waitlist Worker
 

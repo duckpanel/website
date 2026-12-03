@@ -6,7 +6,7 @@
     "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "node scripts/check-deploy-env.js && npm run build && wrangler deploy",
     "preview": "npm run build && wrangler dev",
     "deploy:ingest": "wrangler deploy -c ingest/wrangler.jsonc"
   },
