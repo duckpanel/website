@@ -19,12 +19,23 @@ export const SPEED_MAX = 12;
 export const SPEED_KNEE = 6000;  // 600 m
 export const SPEED_FULL = 24000; // 2400 m
 
+// Past SPEED_FULL the duck never stops speeding up: it keeps the acceleration
+// it had at that moment (in px/frame per frame, i.e. per unit of time) for
+// another five minutes, then holds at SPEED_CAP. Constant acceleration in time
+// means v² grows linearly with distance, so the slope is continuous at the join.
+const SPEED_LATE_ACCEL = ((SPEED_MAX - SPEED_MID) / (SPEED_FULL - SPEED_KNEE)) * SPEED_MAX; // px/frame²
+const LATE_RAMP_FRAMES = 5 * 60 * 60; // 5 minutes at 60 fps
+export const SPEED_CAP = SPEED_MAX + SPEED_LATE_ACCEL * LATE_RAMP_FRAMES; // ≈ 60 px/frame
+
 /** Running speed for a given distance travelled, in virtual px. */
 export function speedForDistance(dist) {
   if (dist <= SPEED_KNEE) {
     return SPEED_MIN + ((SPEED_MID - SPEED_MIN) * dist) / SPEED_KNEE;
   }
-  if (dist >= SPEED_FULL) return SPEED_MAX;
+  if (dist >= SPEED_FULL) {
+    const v = Math.sqrt(SPEED_MAX * SPEED_MAX + 2 * SPEED_LATE_ACCEL * (dist - SPEED_FULL));
+    return Math.min(SPEED_CAP, v);
+  }
   return SPEED_MID + ((SPEED_MAX - SPEED_MID) * (dist - SPEED_KNEE)) / (SPEED_FULL - SPEED_KNEE);
 }
 const REED_H_MIN = 40;
@@ -35,6 +46,8 @@ const HAWK_LANES = [GROUND - 68, GROUND - 90]; // low clips a standing duck's he
 const STOMP_WINDOW = 22; // px into the hawk's back that still counts as a stomp
 const STOMP_BOUNCE = -9;
 const HP_CAP = 3;
+// stomping a hawk with hp already full pays out in score instead (metres)
+export const FULL_HP_STOMP_BONUS = 100;
 const SINK_ACCEL = 0.6;
 
 export const HAWK_DEATHS = [
@@ -87,12 +100,18 @@ export function mulberry32(seed) {
   };
 }
 
+/** Score in metres: distance run plus any full-hp stomp bonuses. */
+export function scoreOf(state) {
+  return Math.floor(state.runDist / 10) + (state.bonus || 0);
+}
+
 export function createGame(seed = 1) {
   return {
     duck: { y: GROUND, vy: 0, diving: false, onGround: true },
     obstacles: [],
     dist: 0,          // virtual px — drives parallax + spawning
     runDist: 0,       // virtual px — only advances while actually running
+    bonus: 0,         // metres added to the score by full-hp hawk stomps
     speed: SPEED_MIN,
     nextSpawn: 400,
     health: 0,
@@ -205,10 +224,15 @@ export function collide(state) {
 
     if (o.type === 'hawk' && !d.diving && d.vy > 1 && (d.y - (o.y + 8)) < STOMP_WINDOW) {
       // landed on the hawk's back: drag it under, bounce, +1 hp
+      // (or +100 m when hp is already full)
       o.sinking = true;
       o.sinkVy = 2;
       d.vy = STOMP_BOUNCE;
-      state.health = Math.min(HP_CAP, state.health + 1);
+      if (state.health >= HP_CAP) {
+        state.bonus = (state.bonus || 0) + FULL_HP_STOMP_BONUS;
+        return { kind: 'stomp', bonus: FULL_HP_STOMP_BONUS };
+      }
+      state.health += 1;
       return { kind: 'stomp' };
     }
 

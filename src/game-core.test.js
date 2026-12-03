@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  createGame, step, spawn, collide, pickDeath, mulberry32,
-  HAWK_DEATHS, REED_DEATHS
+  createGame, step, spawn, collide, pickDeath, mulberry32, scoreOf,
+  HAWK_DEATHS, REED_DEATHS, FULL_HP_STOMP_BONUS
 } from './game-core.js';
 
 const G = 330; // GROUND
@@ -39,6 +39,42 @@ describe('collisions', () => {
     expect(g.health).toBe(1);
     expect(g.obstacles[0].sinking).toBe(true);
     expect(g.duck.vy).toBe(-9);
+  });
+
+  it('stomping a hawk below full hp gives hp, not bonus points', () => {
+    const g = baseGame();
+    g.health = 2;
+    g.obstacles = [{ type: 'hawk', x: 100, y: G - 68, w: 64, h: 32 }];
+    g.duck = { y: G - 68 + 8 + 10, vy: 3, diving: false, onGround: false };
+    const r = collide(g);
+    expect(r).toEqual({ kind: 'stomp' });
+    expect(g.health).toBe(3);
+    expect(g.bonus).toBe(0);
+  });
+
+  it('stomping a hawk at full hp awards +100 to the score instead', () => {
+    const g = baseGame();
+    g.health = 3;
+    g.runDist = 5000; // 500 m
+    g.obstacles = [{ type: 'hawk', x: 100, y: G - 68, w: 64, h: 32 }];
+    g.duck = { y: G - 68 + 8 + 10, vy: 3, diving: false, onGround: false };
+    const r = collide(g);
+    expect(FULL_HP_STOMP_BONUS).toBe(100);
+    expect(r).toEqual({ kind: 'stomp', bonus: 100 });
+    expect(g.health).toBe(3);
+    expect(g.obstacles[0].sinking).toBe(true);
+    expect(scoreOf(g)).toBe(600);
+  });
+
+  it('full-hp bonuses stack', () => {
+    const g = baseGame();
+    g.health = 3;
+    for (let i = 0; i < 2; i++) {
+      g.obstacles = [{ type: 'hawk', x: 100, y: G - 68, w: 64, h: 32 }];
+      g.duck = { y: G - 68 + 8 + 10, vy: 3, diving: false, onGround: false };
+      collide(g);
+    }
+    expect(scoreOf(g)).toBe(200);
   });
 
   it('a hit with hp in the bank burns hp instead of dying', () => {
