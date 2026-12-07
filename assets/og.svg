@@ -24,10 +24,10 @@
         font-size="20" letter-spacing="1.5" fill="#8A9E78">duckpanel@duckpond — zsh</text>
 
   <!-- the shell, drawn over the fill so the frame reads as one piece -->
-  <rect x="72" y="56" width="1056" height="514" rx="8" fill="none" stroke="#414D37" stroke-width="3"/>
+  <rect x="72" y="56" width="1056" height="514" rx="8" fill="none" stroke="#3B4732" stroke-width="3"/>
 
   <!-- the duck, the favicon at 17x, centred on the headline block -->
-  <g transform="translate(758 204) scale(17)" shape-rendering="crispEdges">
+  <g transform="translate(740 204) scale(17)" shape-rendering="crispEdges">
     <g fill="#80C65C">
       <rect x="0" y="8" width="2" height="2"/>
       <rect x="2" y="7" width="15" height="1"/>
@@ -56,9 +56,9 @@
 
     <text x="136" y="504" font-size="34" fill="#E8CF68">$</text>
     <text x="177" y="504" font-size="34" fill="#B8E08A">join --waitlist</text>
-    <rect x="486" y="477" width="17" height="34" fill="#B8E08A"/>
+    <rect x="491" y="477" width="17" height="34" fill="#B8E08A"/>
   </g>
 
-  <text x="136" y="606" font-family="'DejaVu Sans Mono', monospace" font-size="24"
+  <text x="70" y="606" font-family="'DejaVu Sans Mono', monospace" font-size="24"
         letter-spacing="1" fill="#B8E08A">duckpanel.io</text>
 </svg>
