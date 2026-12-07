@@ -65,10 +65,18 @@ domain. It is generated, not designed by hand in an editor — edit `assets/og.s
 then
 
 ```bash
-npm run og            # sharp → public/og.png; commit the PNG
+npm run og            # ~1 min: sharp → lossless repack → public/og.png; commit the PNG
 ```
 
-`scripts/og-image.test.js` fails if the PNG is not 1200×630, is over 300KB, or if
+The repack is `scripts/optimize-png.js`: it reorders the palette, picks the
+scanline filter, and deflates with Zopfli (`@gfx/zopfli`, a devDependency) at 15
+iterations. Pages come out 8-bit indexed with only IHDR/PLTE/IDAT/IEND, no
+ancillary chunks. It is lossless by construction — same palette entries, same
+indices — and refuses anything that is not an 8-bit indexed PNG, so a truecolour
+export passes through untouched.
+
+`scripts/og-image.test.js` fails if the PNG is not 1200×630, is over 300KB, is
+not 8-bit indexed with exactly those four chunks, or if
 `index.html` loses a tag, its absolute `https://duckpanel.io/...` URL, or the
 `summary_large_image` twitter card. Move the site to another domain and
 `index.html` and `assets/og.svg` both need the new name. Platforms cache previews

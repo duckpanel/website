@@ -12,6 +12,7 @@
     "og": "node scripts/render-og.js"
   },
   "devDependencies": {
+    "@gfx/zopfli": "^1.0.15",
     "sharp": "^0.35.6",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",

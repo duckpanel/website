@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { parsePng } from './optimize-png.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root));
@@ -21,6 +22,13 @@ describe('og image asset', () => {
 
   it('is small enough for preview bots', () => {
     expect(png.length).toBeLessThan(300 * 1024);
+  });
+
+  it('is an 8-bit indexed png with nothing but required chunks', () => {
+    const chunks = parsePng(png);
+    expect(chunks.map((c) => c.type)).toEqual(['IHDR', 'PLTE', 'IDAT', 'IEND']);
+    expect({ bitDepth: chunks[0].data[8], colourType: chunks[0].data[9] })
+      .toEqual({ bitDepth: 8, colourType: 3 });
   });
 
   it('matches the size its svg source declares', () => {
