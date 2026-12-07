@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Duckpanel — one engineer and a duck</title>
+
+  <rect width="1200" height="630" fill="#070906"/>
+
+  <!-- terminal window -->
+  <rect x="60" y="50" width="1080" height="530" rx="14" fill="#0d0f0c" stroke="#232a1e" stroke-width="2"/>
+  <g>
+    <rect x="60" y="50" width="1080" height="64" rx="14" fill="#161a13"/>
+    <rect x="60" y="94" width="1080" height="20" fill="#161a13"/>
+    <rect x="60" y="113" width="1080" height="1" fill="#232a1e"/>
+  </g>
+  <g>
+    <circle cx="100" cy="82" r="10" fill="#e06c60"/>
+    <circle cx="132" cy="82" r="10" fill="#e8d06a"/>
+    <circle cx="164" cy="82" r="10" fill="#7fc95e"/>
+  </g>
+  <text x="600" y="90" text-anchor="middle" font-family="'DejaVu Sans Mono', monospace"
+        font-size="22" letter-spacing="2.4" fill="#5c7052">duckpanel@duckpond — zsh</text>
+
+  <!-- the duck, the favicon at 14x -->
+  <g transform="translate(860 148) scale(14)" shape-rendering="crispEdges">
+    <g fill="#7fc95e">
+      <rect x="0" y="8" width="2" height="2"/>
+      <rect x="2" y="7" width="15" height="1"/>
+      <rect x="1" y="8" width="16" height="1"/>
+      <rect x="0" y="9" width="16" height="1"/>
+      <rect x="1" y="10" width="15" height="1"/>
+      <rect x="2" y="11" width="12" height="1"/>
+      <rect x="3" y="12" width="11" height="1"/>
+      <rect x="12" y="5" width="4" height="2"/>
+      <rect x="11" y="0" width="6" height="5"/>
+    </g>
+    <rect x="4" y="8" width="6" height="3" fill="#5c7052"/>
+    <rect x="17" y="1" width="2" height="2" fill="#e8d06a"/>
+    <rect x="14" y="1" width="1" height="1" fill="#0d0f0c"/>
+  </g>
+
+  <!-- the exchange -->
+  <g font-family="'DejaVu Sans Mono', monospace">
+    <text x="110" y="214" font-size="40" fill="#e8d06a">$</text>
+    <text x="158" y="214" font-size="40" fill="#b8e08a">whoarethey</text>
+
+    <text x="110" y="310" font-size="68" font-weight="bold" fill="#b8e08a">one engineer</text>
+    <text x="110" y="394" font-size="68" font-weight="bold" fill="#b8e08a">and a duck.</text>
+
+    <text x="110" y="474" font-size="30" fill="#5c7052">the duck is everything.</text>
+
+    <text x="110" y="534" font-size="30" fill="#e8d06a">$</text>
+    <text x="146" y="534" font-size="30" fill="#b8e08a">join --waitlist</text>
+    <rect x="417" y="508" width="15" height="30" fill="#b8e08a"/>
+  </g>
+
+  <text x="60" y="608" font-family="'DejaVu Sans Mono', monospace" font-size="22"
+        letter-spacing="1.5" fill="#5c7052">duckpanel.io</text>
+</svg>

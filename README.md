@@ -20,6 +20,8 @@ src/game-core.js           pure game rules (physics, collisions, hp, deaths)
 src/game-core.test.js      rules tests
 worker/                    Cloudflare Worker + KV waitlist
 public/CNAME               duckpanel.io
+assets/og.svg              the link-preview card, 1200×630, hand-written SVG
+public/og.png              that card, rendered (`npm run og`) — the file that ships
 .github/workflows/pages.yml  build + deploy to GitHub Pages
 ```
 
@@ -54,6 +56,23 @@ For the GitHub Pages build, set the repository **Variables** `DUCKPANEL_KEY` and
 `DUCKPANEL_ENDPOINT` (Settings → Secrets and variables → Actions → Variables).
 Unset, the SDK is never initialised and the page sends nothing — which is also
 what happens in a fork.
+
+## Link previews
+
+Shared links show `public/og.png`, a 1200×630 terminal-window card: the chrome,
+the three dots, `one engineer and a duck.`, the duck from the favicon, and the
+domain. It is generated, not designed by hand in an editor — edit `assets/og.svg`,
+then
+
+```bash
+npm run og            # sharp → public/og.png; commit the PNG
+```
+
+`scripts/og-image.test.js` fails if the PNG is not 1200×630, is over 300KB, or if
+`index.html` loses a tag, its absolute `https://duckpanel.io/...` URL, or the
+`summary_large_image` twitter card. Move the site to another domain and
+`index.html` and `assets/og.svg` both need the new name. Platforms cache previews
+for days, so re-scrape rather than assume it is broken.
 
 ## Local development
 

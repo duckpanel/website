@@ -8,9 +8,11 @@
     "build": "vite build",
     "deploy": "node scripts/check-deploy-env.js && npm run build && wrangler deploy",
     "preview": "npm run build && wrangler dev",
-    "deploy:ingest": "wrangler deploy -c ingest/wrangler.jsonc"
+    "deploy:ingest": "wrangler deploy -c ingest/wrangler.jsonc",
+    "og": "node scripts/render-og.js"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.170.0"
